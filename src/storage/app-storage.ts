@@ -7,6 +7,11 @@ import { SessionCompletion } from '@/domain/unlock/unlock-service';
 import { STORAGE_KEYS } from '@/storage/storage-keys';
 import { createId } from '@/utils/dates';
 
+export type MeditationAudioPreferences = {
+  narrationEnabled: boolean;
+  backgroundAudioEnabled: boolean;
+};
+
 export type AppState = {
   userId: string;
   createdAt: string;
@@ -15,7 +20,15 @@ export type AppState = {
   calmResponses: CalmResponseRecord[];
   unlockedContentIds: string[];
   reminder: ReminderState;
+  meditationAudio: MeditationAudioPreferences;
 };
+
+export function createDefaultMeditationAudioPreferences(): MeditationAudioPreferences {
+  return {
+    narrationEnabled: true,
+    backgroundAudioEnabled: true,
+  };
+}
 
 export function createDefaultAppState(now = new Date().toISOString()): AppState {
   return {
@@ -26,6 +39,26 @@ export function createDefaultAppState(now = new Date().toISOString()): AppState 
     calmResponses: [],
     unlockedContentIds: [],
     reminder: createDefaultReminderState(),
+    meditationAudio: createDefaultMeditationAudioPreferences(),
+  };
+}
+
+export function normalizeAppState(state: Partial<AppState>): AppState {
+  return {
+    userId: state.userId ?? createId('user'),
+    createdAt: state.createdAt ?? new Date().toISOString(),
+    analyticsEvents: state.analyticsEvents ?? [],
+    completions: state.completions ?? [],
+    calmResponses: state.calmResponses ?? [],
+    unlockedContentIds: state.unlockedContentIds ?? [],
+    reminder: {
+      ...createDefaultReminderState(),
+      ...state.reminder,
+    },
+    meditationAudio: {
+      ...createDefaultMeditationAudioPreferences(),
+      ...state.meditationAudio,
+    },
   };
 }
 
@@ -38,7 +71,7 @@ export async function loadAppState() {
   }
 
   try {
-    return JSON.parse(raw) as AppState;
+    return normalizeAppState(JSON.parse(raw) as Partial<AppState>);
   } catch {
     const resetState = createDefaultAppState();
     await saveAppState(resetState);

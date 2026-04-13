@@ -1,18 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { createDefaultReminderState } from '@/domain/reminders/reminder-state';
+import { createDefaultAppState } from '@/storage/app-storage';
 
 import { recordCalmResponse, recordMeditationCompletion } from './session-service';
 
 function createState() {
   return {
+    ...createDefaultAppState('2026-04-01T00:00:00.000Z'),
     userId: 'user-1',
-    createdAt: '2026-04-01T00:00:00.000Z',
-    analyticsEvents: [],
-    completions: [],
-    calmResponses: [],
-    unlockedContentIds: [],
-    reminder: createDefaultReminderState(),
   };
 }
 
